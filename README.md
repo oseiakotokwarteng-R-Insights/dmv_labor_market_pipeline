@@ -6,6 +6,15 @@ The numbers come from a BLS program called the Quarterly Census of Employment an
 
 I built this to answer one question: is it actually better to do this kind of data prep with an automated, checked process than to do it by hand? I'm not studying the regional economy here. The pipeline is the point.
 
+## Start here
+
+- **The full project report:** [PDF](report/Final_Report_Regional_Labor_Market_Data_Pipeline.pdf) or [Word](report/Final_Report_Regional_Labor_Market_Data_Pipeline.docx)
+- **A walkthrough of the results:** [`notebooks/pipeline_walkthrough.ipynb`](notebooks/pipeline_walkthrough.ipynb)
+- **To run it yourself:** see "Try it yourself" below
+- **To find your way around:** see "Where things are" near the end
+
+**In short:** the pipeline works, rebuilds the same data every time, and caught all 11 problems I planted in a copy of the data. I planned to compare it with doing the work by hand, but I didn't finish that part, so I don't claim it's faster or more accurate than manual work.
+
 ## Why I built it
 
 BLS gives this data away for free, but free doesn't mean easy. Each year's file has about 3.6 million rows, which is too big for Excel to open. The area and industry codes need to be translated into names. Some numbers are hidden for privacy and show up as zeros even though they aren't really zero. And when BLS puts out a new year, you have to do it all again.
@@ -18,6 +27,7 @@ So I wrote a program that does these steps the same way every time, checks its o
 - `outputs/exports/` has the same data as CSV files you can open in Excel.
 - `outputs/logs/` has a log of each run, so you can see what happened.
 - `outputs/evaluation_summary.md` shows how I tested the program.
+- `outputs/data_quality_report.md` shows the result of every check on the real data.
 - `docs/data_dictionary.md` explains every table and column in plain words.
 
 ## Try it yourself
@@ -93,7 +103,7 @@ python -m pytest -q
 
 There are 23 automated tests. They check things like the filtering, the rule about hidden values, saving without duplicates, and counting changed numbers. Each of the 16 checks has its own test, where I break the data on purpose in exactly the way that check is supposed to catch. The tests use a small amount of made-up data, so they finish in a few seconds.
 
-GitHub also runs these tests by itself every time I upload changes (the setup is in `.github/workflows/pipeline.yml`). The first time it ran, everything passed in about 40 seconds. That same setup is also meant to check once a month for new BLS data, and to run the full program when I start it by hand. I haven't seen those two parts run on GitHub yet.
+GitHub also runs these tests by itself every time I upload changes (the setup is in `.github/workflows/pipeline.yml`). The first time it ran, everything passed in about 40 seconds. That same setup also checks once a month for new BLS data, and that scheduled check has run on its own successfully. It can run the full program when I start it by hand too, but I haven't used that part yet.
 
 ## How I tested the whole thing
 
@@ -119,7 +129,7 @@ The Colab run downloaded fresh files from BLS and built its own database. Its fi
 
 ### Manual versus automated
 
-The other half of my testing compares doing the work by hand against running the program. I've written the rules for the by-hand version in [`docs/manual_workflow_protocol.md`](docs/manual_workflow_protocol.md), and the timing sheet is `evaluation/manual_workflow_log.csv`. I haven't done the by-hand runs yet.
+The plan was to compare doing the work by hand against running the program. I wrote the rules for the by-hand version in [`docs/manual_workflow_protocol.md`](docs/manual_workflow_protocol.md), and there's a timing sheet at `evaluation/manual_workflow_log.csv`. I didn't complete the by-hand runs, so the sheet is empty and there are no manual results.
 
 ## Where things are
 
@@ -134,19 +144,20 @@ notebooks/                  walkthrough notebook with results
 docs/                       data dictionary, architecture, manual-work rules
 data/qcew_dmv.sqlite        the finished database
 outputs/                    logs, test results, CSV exports
-draft/                      the written draft of the project
+report/                     the final project report (Word and PDF)
 .github/workflows/          the setup GitHub uses to run tests
 ```
 
 ## Where the project stands
 
-Everything in the program itself is built and tested: collecting, cleaning, checking, saving and exporting, plus the 16 checks, the 23 tests, the monthly update check, and the example database questions. It all runs on my laptop and in Colab, and the tests pass on GitHub.
+The program is built and tested: collecting, cleaning, checking, saving and exporting, plus the 16 checks, the 23 tests, the monthly update check and the example database questions. It runs on my laptop and in Google Colab, and the tests pass on GitHub.
 
-Still to do:
+Not done, and good next steps:
 
-- The by-hand half of the comparison. The rules are written, but I haven't timed myself doing it yet.
-- Seeing the monthly update check and the by-hand run work on GitHub. So far only the test run has happened there. I also haven't tried a Codespace.
-- Adding 2025. The update check says BLS has already published that year. It should only mean changing the list of years in `config.toml`, but I haven't tried it.
+- The by-hand half of the comparison.
+- Adding 2025. BLS has published it. It should only mean changing the list of years in `config.toml`, but I haven't tried it.
+- Skipping files that haven't changed, which would make repeat runs faster.
+- Having someone else set it up, and trying it in a GitHub Codespace.
 
 ## Things to keep in mind
 
